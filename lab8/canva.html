@@ -1,166 +1,222 @@
+
+<!DOCTYPE html>
 <html>
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
-<meta name="Author" lang="ua" content="Каптар Артьом">
-<meta http-equiv="Content-Script-Type" content="text/javascript">
-<meta name="Description" content="Приклад Web - сторiнки, Web Developer's Handbook.
-HTML Reference.">
-<meta name="Keywords" content="Web - сторiнка, растрова графіка ">
-<title> Лаба 8 </title>
+<meta charset="UTF-8">
+<meta name="Author" content="Каптар Артьом">
+<title>Лабораторна робота №10</title>
+
+<style>
+body {
+    background-color: #f4f4f9;
+    font-family: "Times New Roman";
+    text-align: center;
+}
+
+canvas {
+    border: 1px dashed red;
+    background: white;
+}
+
+h3 {
+    cursor: pointer;
+}
+</style>
+
 <script>
 var canvas, context;
-window.onload = function() {
-canvas = document.getElementById("drawingCanvas");
-context = canvas.getContext("2d");
-canvas.addEventListener("mousedown", doMouseDown, false);
-var xe,ye,xc,yc,xm,ym, koef;
-xm = canvas.width; xc = xm/2;
-ym = canvas.height; yc =ym/2;
-koef =50;
-context.lineWidth = 2;
-context.moveTo(10,yc);
-context.lineTo(xm-10,yc);
-context.lineTo(xm-15,yc-5);
-context.moveTo(xm-10,yc);
-context.lineTo(xm-15,yc+5);
-context.stroke();
-context.moveTo(xc,ym-10);
-context.lineTo(xc,10);
-context.lineTo(xc-5,15);
-context.moveTo(xc,10);
-context.lineTo(xc+5,15);
-context.stroke();
+var time = 0;
+var animation = false;
 
-nx = xc / koef ;
-ny = yc / koef;
-for (i=0; i<nx;i++ )
-{
-xe = xc + i*koef;
-ye = yc + 5;
-context.moveTo(xe,ye);
-context.lineTo(xe,ye-10);
-xe = xc - i*koef;
-context.moveTo(xe,ye);
-context.lineTo(xe,ye-10);
+window.onload = function() {
+    canvas = document.getElementById("drawingCanvas");
+    context = canvas.getContext("2d");
+
+    canvas.addEventListener("mousedown", doMouseDown, false);
+
+    Draw();
+};
+
+function Draw() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+
+    var xc = 300;
+    var yc = 200;
+    var koef = 60;
+
+    // Координатні осі
+    context.beginPath();
+    context.lineWidth = 2;
+    context.strokeStyle = "black";
+
+    context.moveTo(10, yc);
+    context.lineTo(670, yc);
+    context.moveTo(660, yc - 5);
+    context.lineTo(670, yc);
+    context.lineTo(660, yc + 5);
+
+    context.moveTo(xc, 390);
+    context.lineTo(xc, 10);
+    context.moveTo(xc - 5, 20);
+    context.lineTo(xc, 10);
+    context.lineTo(xc + 5, 20);
+
+    context.stroke();
+
+    // Поділки
+    for (var i = 1; i < 6; i++) {
+        context.beginPath();
+
+        context.moveTo(xc + i * koef, yc - 5);
+        context.lineTo(xc + i * koef, yc + 5);
+
+        context.moveTo(xc - i * koef, yc - 5);
+        context.lineTo(xc - i * koef, yc + 5);
+
+        context.moveTo(xc - 5, yc + i * koef);
+        context.lineTo(xc + 5, yc + i * koef);
+
+        context.moveTo(xc - 5, yc - i * koef);
+        context.lineTo(xc + 5, yc - i * koef);
+
+        context.stroke();
+    }
+
+    // Прямокутник 1
+    context.beginPath();
+    context.rect(120 - Math.sin(time) * 10, 140, 60, 60);
+    context.fillStyle = color(time, "#ff0000", "#ffff00");
+    context.fill();
+    context.strokeStyle = "#006f1c";
+    context.stroke();
+
+    // Коло 1
+    context.beginPath();
+    context.arc(240, 140, 60 + Math.sin(time * 2) * 10, 0, 2 * Math.PI);
+    context.fillStyle = color(time, "#0000ff", "#8000ff");
+    context.fill();
+    context.stroke();
+
+    // Еліпс
+    context.beginPath();
+    context.ellipse(480, 140, 120 + Math.sin(time) * 15,
+                    60 + Math.cos(time) * 10, 0, 0, 2 * Math.PI);
+    context.fillStyle = color(time, "#00cc99", "#0066ff");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 2
+    context.beginPath();
+    context.rect(600 + Math.sin(time) * 25, 80 + Math.cos(time) * 20, 60, 60);
+    context.fillStyle = color(time, "#ff00ff", "#9900cc");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 3
+    context.beginPath();
+    context.rect(120, 260, 120 + Math.sin(time) * 15, 60);
+    context.fillStyle = color(time, "#ff6600", "#ffcc00");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 4
+    context.beginPath();
+    context.rect(300, 260, 60, 60 + Math.sin(time * 2) * 15);
+    context.fillStyle = color(time, "#9933ff", "#6600cc");
+    context.fill();
+    context.stroke();
+
+    // Коло 2
+    context.beginPath();
+    context.arc(420, 260, 60 + Math.sin(time * 2) * 10, 0, 2 * Math.PI);
+    context.fillStyle = color(time, "#ff3399", "#cc0066");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 5
+    context.beginPath();
+    context.rect(480 + Math.sin(time) * 15, 260, 60, 60);
+    context.fillStyle = color(time, "#00ccff", "#0099cc");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 6
+    context.beginPath();
+    context.rect(540, 200, 60, 60 + Math.sin(time * 2) * 15);
+    context.fillStyle = color(time, "#99cc00", "#669900");
+    context.fill();
+    context.stroke();
+
+    // Прямокутник 7
+    context.beginPath();
+    context.rect(600, 260 + Math.sin(time) * 15,
+                 60 + Math.cos(time * 2) * 10, 60);
+    context.fillStyle = color(time, "#6633cc", "#330099");
+    context.fill();
+    context.stroke();
+
+    // Заголовок
+    context.fillStyle = "black";
+    context.font = "bold 17px Arial";
+    context.textAlign = "center";
+    context.fillText("Координатна площина та геометричні фігури", 340, 30);
 }
-context.stroke();
-for (i=0; i<ny;i++ )
-{
-xe = xc + 5;
-ye = yc + i*koef;
-context.moveTo(xe,ye);
-context.lineTo(xe-10,ye);
-ye = yc - i*koef;
-context.moveTo(xe,ye);
-context.lineTo(xe-10,ye);
+
+// Зміна кольору
+function color(t, first, second) {
+    return Math.sin(t) > 0 ? first : second;
 }
-context.closePath();
-context.stroke();
-// Код для рисування
-context.beginPath()
-xe = xc + 2 * koef;
-ye = yc - 1 * koef;
-context.moveTo(xe,ye);
-context.lineTo(xe + 2 * koef,ye);
-context.lineTo(xe + 1 * koef,ye - 1 * koef);
-context.closePath();
-// Заливка
-context.fillStyle = "#ff00ff";
-context.fill();
-// Контур
-context.lineWidth = 3;
-context.strokeStyle = "green";
-context.stroke();
-xe = xc + 2 * koef;
-ye = yc + 2 * koef;
-context.save();
-context.beginPath()
-context.translate(xe,ye);
-context.rotate( Math.PI / 3 );
-context.moveTo(0,0);
-context.lineTo(0 + 2 * koef,0);
-context.lineTo(0 + 1 * koef,0 - 1 * koef);
-context.closePath();
-context.fillStyle = "#ffff00";
-context.fill();
-context.stroke();
-context.restore();
-context.beginPath()
-xe = xc - 3 * koef;
-ye = yc - 2 * koef;
-context.arc(xe, ye, 1 * koef, 0, 2*Math.PI);
-context.fill();
-context.closePath();
-context.stroke();
-xe = xc - 3 * koef;
-ye = yc - 3 * koef;
-context.save();
-context.beginPath();
-context.translate(xe,ye);
-context.rotate( Math.PI / 5 );
-context.rect(0, 0, 3 * koef, 1 * koef);
-context.fillStyle = "rgba(255,255,0,0.5)";
-context.fill();
-context.stroke();
-context.restore();
-//canvas.onmouseup = stopDrawing;
+
+// Анімація
+function Animate() {
+    if (!animation) return;
+
+    time += 0.03;
+
+    Draw();
+
+    requestAnimationFrame(Animate);
 }
-function Add_Figure_Draw()
-{
-canvas = document.getElementById("drawingCanvas");
-context = canvas.getContext("2d");
-xc = 200; yc=200; koef =50;
-xe = xc + 3 * koef;
-ye = yc - 2 * koef;
-context.beginPath();
-context.lineWidth = 2;
-context.moveTo(xe,ye);
-context.lineTo(xe + koef ,ye+koef);
-context.lineTo(xe,ye+ 2* koef);
-context.lineTo(xe - koef ,ye+koef);
-context.closePath();
-context.fillStyle = "rgba(255,0,0,0.3)";
-context.strokeStyle = "orange";
-context.fill();
-context.stroke();
+
+// Додавання фігури
+function Add_Figure_Draw() {
+    context.beginPath();
+    context.moveTo(350, 200);
+    context.lineTo(400, 250);
+    context.lineTo(350, 300);
+    context.lineTo(300, 250);
+    context.closePath();
+
+    context.fillStyle = "rgba(0,255,0,0.5)";
+    context.strokeStyle = "green";
+    context.fill();
+    context.stroke();
 }
-function doMouseDown(event) //stopDrawing()
-{
-var xe = event.clientX - canvas.offsetLeft; //
-var ye = event.clientY - canvas.offsetTop; //
-/*
-var xe = event.screenX; //
-var ye = event.screenY; //
-*/
-koef =50;
-context.beginPath();
-context.lineWidth = 2;
-context.moveTo(xe,ye);
-context.lineTo(xe + koef ,ye+koef);
-context.lineTo(xe,ye+ 2* koef);
-context.lineTo(xe - koef ,ye+koef);
-context.closePath();
-var my_gradient = context.createLinearGradient(xe - koef,ye, xe + koef,
-ye);
-my_gradient.addColorStop(0, "yellow");
-my_gradient.addColorStop(1, "blue");
-context.fillStyle = my_gradient; // "rgba(255,0,0,0.3)";
-context.strokeStyle = "orange";
-context.fill();
-context.stroke();
+
+// Натискання миші
+function doMouseDown(event) {
+    animation = !animation;
+
+    if (animation) {
+        Animate();
+    } else {
+        Draw();
+    }
 }
 </script>
-<style>
-canvas { border: 1px dashed red;
-
-}
-body {bgcolor : #cccccc;}
-</style>
 </head>
-<body >
-<h3> Лабораторна робота №10. Приклад. </h1>
-<canvas id="drawingCanvas" width="800" height="500" >
+
+<body>
+
+<h3>Лабораторна робота №8. Геометричні фігури на Canvas</h3>
+
+<canvas id="drawingCanvas" width="800" height="500">
+    Браузер не підтримує тег canvas
 </canvas>
-<h3 OnClick = "Add_Figure_Draw()"> Додати фігуру </h3>
+
+<h3 onclick="Add_Figure_Draw()">Додати фігуру</h3>
+
+<p>Натисніть на полотно, щоб запустити або зупинити анімацію.</p>
+
 </body>
 </html>

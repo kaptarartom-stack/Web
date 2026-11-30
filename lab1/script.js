@@ -1,6 +1,6 @@
 "use strict";
 
-/* ---------- Допоміжне: вивід повідомлень ---------- */
+
 function showMessage(text) {
     const time = new Date().toLocaleTimeString("uk-UA");
     const log = document.getElementById("log");
@@ -22,7 +22,6 @@ function randomColor() {
     return "hsl(" + h + ", 70%, 40%)";
 }
 
-/* ---------- 1. Події головного вікна (BODY): onload, onfocus, onresize ---------- */
 document.body.onload = null; // onload для body фактично належить window
 window.onload = function () {
     showMessage("onload: сторінку повністю завантажено (" +
@@ -45,13 +44,11 @@ window.onresize = function () {
         window.innerWidth + "×" + window.innerHeight);
 };
 
-/* ---------- 2. Теги H1..H6, B, I, STRONG, EM: onclick, onmousedown, onscroll ---------- */
 const textTags = document.querySelectorAll("h1, h2, h3, h4, h5, h6, b, i, strong, em");
 
 textTags.forEach(function (el) {
     el.style.cursor = "pointer";
 
-    // onclick — змінюємо колір тексту та накреслення
     el.onclick = function () {
         const color = randomColor();
         el.style.color = color;
@@ -59,7 +56,6 @@ textTags.forEach(function (el) {
         showMessage("onclick: елемент " + tagName(el) + " — колір змінено на " + color);
     };
 
-    // onmousedown — змінюємо фон і рамку, повідомляємо кнопку миші
     el.onmousedown = function (e) {
         const buttons = ["ліва", "середня", "права"];
         el.style.background = "#fff3b0";
@@ -68,14 +64,13 @@ textTags.forEach(function (el) {
             (buttons[e.button] || e.button) + " кнопку миші");
     };
 
-    // повертаємо вигляд після відпускання кнопки
     el.onmouseup = function () {
         el.style.background = "";
         el.style.outline = "";
     };
 });
 
-// onscroll — подія не спливає, тому вішаємо на вікно та на прокручуваний блок
+
 window.onscroll = function () {
     const h = document.querySelector("h1, h2");
     if (h) {
@@ -94,7 +89,6 @@ if (scrollBox) {
     };
 }
 
-/* ---------- 3. (додатково) Події миші для малюнків SVG ---------- */
 const shapes = document.querySelectorAll("svg .shape");
 
 shapes.forEach(function (shape, index) {
@@ -122,7 +116,6 @@ shapes.forEach(function (shape, index) {
 
 });
 
-// mousemove над SVG — координати в системі координат малюнка
 const svg = document.querySelector("svg");
 if (svg) {
     let lastMove = 0;
@@ -140,7 +133,6 @@ if (svg) {
         }
     };
 
-    // подвійний клік по порожньому місці повертає сховані фігури
     svg.ondblclick = function (e) {
         if (e.target === svg) {
             shapes.forEach(function (s) {
